@@ -1,0 +1,38 @@
+{
+  "name": "qr-server",
+  "version": "1.0.0",
+  "description": "High-performance, anti-bottleneck QR Code Decode & Generate API Server (Node.js Fastify + Piscina + Sharp + ZXing-WASM + ZBar-WASM + Hybrid Web UI)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/unit-and-api.test.js",
+    "benchmark": "node test/load-benchmark.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.0.0",
+    "@fastify/helmet": "^13.0.0",
+    "@fastify/multipart": "^10.0.0",
+    "@fastify/rate-limit": "^10.0.0",
+    "@fastify/static": "^8.0.0",
+    "@fastify/swagger": "^9.0.0",
+    "@fastify/swagger-ui": "^5.0.0",
+    "@fastify/under-pressure": "^9.0.0",
+    "@undecaf/zbar-wasm": "^0.11.0",
+    "fastify": "^5.2.0",
+    "file-type": "^21.0.0",
+    "ipaddr.js": "^2.2.0",
+    "lru-cache": "^11.0.0",
+    "piscina": "^5.1.0",
+    "prom-client": "^15.1.3",
+    "qr-scanner-wechat": "^0.1.3",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.0",
+    "undici": "^7.0.0",
+    "zxing-wasm": "^3.0.0"
+  }
+}

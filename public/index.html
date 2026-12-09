@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>QR Server Studio — Giải mã Hybrid &amp; Tạo mã QR</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+              <path d="M20 14v3h-1"></path>
+              <path d="M14 20h7"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">QR Server Studio</h1>
+            <p class="brand-sub">Hybrid Client-First • 4-Tier Cascade Engine • Chống nghẽn</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="server-status-pill" class="status-pill" title="Trạng thái kết nối tới API Server">
+            <span class="status-dot"></span>
+            <span id="server-status-text">Đang kiểm tra Server...</span>
+          </div>
+          <a class="header-link" href="/docs" target="_blank" rel="noopener noreferrer">Swagger Docs</a>
+          <a class="header-link" href="/metrics" target="_blank" rel="noopener noreferrer">Prometheus</a>
+          <button type="button" id="apikey-toggle-btn" class="btn btn-sm" aria-expanded="false" aria-controls="apikey-bar">
+            API Key
+          </button>
+        </div>
+      </div>
+
+      <div id="apikey-bar" class="apikey-bar">
+        <div class="apikey-inner">
+          <label for="apikey-input">X-API-Key (tùy chọn):</label>
+          <input
+            id="apikey-input"
+            class="input"
+            type="password"
+            placeholder="Nhập API Key nếu server bật xác thực (lưu tạm trong sessionStorage)"
+            autocomplete="off"
+          />
+          <button type="button" id="apikey-save-btn" class="btn btn-primary btn-sm">Lưu khóa</button>
+          <button type="button" id="apikey-clear-btn" class="btn btn-sm">Xóa</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs-nav" role="tablist" aria-label="Chức năng chính">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="camera">
+          Quét Camera (Hybrid)
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="upload">
+          Quét Ảnh / URL
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="batch">
+          Quét Hàng Loạt
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="generate">
+          Tạo Mã QR
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="monitor">
+          Giám sát Server
+        </button>
+      </nav>
+
+      <!-- TAB 1: CAMERA HYBRID -->
+      <section id="tab-camera" class="tab-panel active" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quét Camera Trực Tiếp (Hybrid)</h2>
+                <p class="card-desc">
+                  Trình duyệt tự quét 5 FPS bằng Web Worker cục bộ (0% tải Server). Chỉ gửi Server khi ảnh quá khó.
+                </p>
+              </div>
+              <span id="camera-worker-badge" class="badge badge-indigo">Đang khởi tạo Worker...</span>
+            </div>
+
+            <div id="camera-viewfinder" class="viewfinder-wrap">
+              <video id="camera-video" class="viewfinder-video hidden" playsinline muted autoplay></video>
+              <div id="camera-placeholder" class="viewfinder-placeholder">
+                <strong>Camera chưa bật</strong>
+                <span>Nhấn "Bật Camera" để quét mã QR trực tiếp không cần tải lên Server.</span>
+              </div>
+              <div class="viewfinder-overlay">
+                <div class="reticle">
+                  <div class="reticle-scanline"></div>
+                </div>
+              </div>
+              <div class="camera-hud">
+                <span id="camera-mode-badge" class="badge badge-emerald">Giải mã trên trình duyệt (0 tải Server)</span>
+                <span id="camera-fps-badge" class="badge">Chờ bật camera</span>
+              </div>
+            </div>
+
+            <div class="btn-row mt-16">
+              <button type="button" id="camera-start-btn" class="btn btn-primary">Bật Camera</button>
+              <button type="button" id="camera-stop-btn" class="btn btn-danger" disabled>Dừng Camera</button>
+              <button type="button" id="camera-server-btn" class="btn" disabled>
+                Ảnh khó? Gửi Server giải mã sâu
+              </button>
+            </div>
+
+            <div id="camera-alert" class="mt-12"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Kết quả Quét Camera</h2>
+                <p class="card-desc">Tự động nhận diện URL, Wi-Fi, VietQR, vCard, tọa độ Geo...</p>
+              </div>
+              <button type="button" id="camera-clear-btn" class="btn btn-sm">Xóa kết quả</button>
+            </div>
+
+            <div id="camera-result">
+              <div class="result-empty">
+                Đưa mã QR vào khung ngắm để giải mã tức thì.
+              </div>
+            </div>
+
+            <div id="camera-history-wrap" class="mt-16 hidden">
+              <h3 class="form-label">Lịch sử quét gần đây</h3>
+              <div id="camera-history" class="result-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UPLOAD / URL -->
+      <section id="tab-upload" class="tab-panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quét Ảnh Tải Lên hoặc Từ URL</h2>
+                <p class="card-desc">
+                  Hỗ trợ PNG, JPEG, WebP, GIF, BMP. Chế độ Hybrid tự chuyển lên Server 4 tầng nếu trình duyệt chưa đọc được.
+                </p>
+              </div>
+            </div>
+
+            <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả ảnh QR">
+              <div class="dropzone-icon" aria-hidden="true">&#128247;</div>
+              <p class="dropzone-title">Kéo thả ảnh vào đây hoặc nhấn để chọn file</p>
+              <p class="dropzone-hint">Tối đa 10 MB • Hỗ trợ dán ảnh trực tiếp bằng Ctrl+V</p>
+              <input id="upload-file-input" type="file" accept="image/*" class="hidden" />
+            </div>
+
+            <div id="upload-thumb-wrap" class="upload-thumb hidden">
+              <img id="upload-thumb-img" alt="Ảnh xem trước" />
+              <div style="flex: 1; min-width: 0">
+                <div id="upload-thumb-name" style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></div>
+                <div id="upload-thumb-meta" style="font-size: 0.8rem; color: var(--text-secondary)"></div>
+              </div>
+              <button type="button" id="upload-rescan-btn" class="btn btn-sm btn-primary">Quét lại</button>
+            </div>
+
+            <div class="form-group mt-16">
+              <label class="form-label" for="upload-url-input">Hoặc dán đường dẫn (URL) ảnh công khai:</label>
+              <div class="url-bar">
+                <input
+                  id="upload-url-input"
+                  class="input"
+                  type="url"
+                  placeholder="https://example.com/qr-code.png"
+                />
+                <button type="button" id="upload-url-btn" class="btn btn-primary">Quét URL</button>
+              </div>
+            </div>
+
+            <div class="checkbox-list">
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-hybrid" checked />
+                <span>Ưu tiên quét trên trình duyệt trước (Hybrid)</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-multi" />
+                <span>Đọc nhiều mã (Multi-QR)</span>
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" id="opt-hard-fallback" checked />
+                <span>Bật tầng AI/WASM nâng cao</span>
+              </label>
+            </div>
+
+            <div id="upload-status" class="mt-12"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Kết quả Giải mã</h2>
+                <p class="card-desc">Hiển thị chi tiết dữ liệu, tầng xử lý, trạng thái Cache và độ trễ.</p>
+              </div>
+            </div>
+            <div id="upload-result">
+              <div class="result-empty">Chưa có ảnh nào được quét. Hãy tải ảnh lên hoặc nhập URL ở bên trái.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BATCH DECODE -->
+      <section id="tab-batch" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Quét Hàng Loạt (Batch Decode)</h2>
+              <p class="card-desc">
+                Tải tối đa 15 ảnh cùng lúc để gửi tới <code>POST /v1/qr/decode/batch</code>, xử lý song song qua Worker Pool.
+              </p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="batch-export-json" class="btn btn-sm" disabled>Tải JSON</button>
+              <button type="button" id="batch-export-csv" class="btn btn-sm" disabled>Tải CSV</button>
+            </div>
+          </div>
+
+          <div id="batch-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Chọn tối đa 15 ảnh để quét hàng loạt">
+            <div class="dropzone-icon" aria-hidden="true">&#128194;</div>
+            <p class="dropzone-title">Kéo thả nhiều ảnh vào đây hoặc nhấn để chọn (tối đa 15 ảnh)</p>
+            <p class="dropzone-hint">Mỗi ảnh lỗi hoặc không có mã QR vẫn không làm gián đoạn các ảnh còn lại</p>
+            <input id="batch-file-input" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+
+          <div id="batch-file-chips" class="file-chips"></div>
+
+          <div class="btn-row mt-16" style="justify-content: space-between">
+            <label class="checkbox-item">
+              <input type="checkbox" id="batch-opt-multi" />
+              <span>Đọc nhiều mã trong mỗi ảnh (Multi-QR)</span>
+            </label>
+            <div class="btn-row">
+              <button type="button" id="batch-clear-btn" class="btn" disabled>Xóa danh sách</button>
+              <button type="button" id="batch-run-btn" class="btn btn-primary" disabled>Quét hàng loạt</button>
+            </div>
+          </div>
+
+          <div id="batch-progress-wrap" class="mt-16 hidden">
+            <div class="metric-row">
+              <span id="batch-progress-label">Đang xử lý...</span>
+              <span id="batch-progress-pct" class="mono">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="batch-progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="batch-alert" class="mt-12"></div>
+
+          <div id="batch-summary" class="grid-4 mt-16 hidden">
+            <div class="kpi-card">
+              <div class="kpi-label">Tổng số ảnh</div>
+              <div id="batch-stat-total" class="kpi-value">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Đọc thành công</div>
+              <div id="batch-stat-ok" class="kpi-value" style="color: var(--emerald)">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Không tìm thấy / Lỗi</div>
+              <div id="batch-stat-fail" class="kpi-value" style="color: var(--rose)">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Tổng thời gian</div>
+              <div id="batch-stat-ms" class="kpi-value">0 ms</div>
+            </div>
+          </div>
+
+          <div id="batch-table-wrap" class="table-wrap hidden">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tên file</th>
+                  <th>Trạng thái</th>
+                  <th>Nội dung giải mã</th>
+                  <th>Engine / Tầng</th>
+                  <th>Thời gian</th>
+                </tr>
+              </thead>
+              <tbody id="batch-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: QR GENERATOR -->
+      <section id="tab-generate" class="tab-panel" role="tabpanel">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Cấu hình Tạo Mã QR</h2>
+                <p class="card-desc">Tạo mã QR sắc nét, hỗ trợ màu sắc, chèn logo và tải về PNG / SVG.</p>
+              </div>
+            </div>
+
+            <form id="gen-form">
+              <div class="form-group">
+                <label class="form-label" for="gen-type">Loại nội dung QR</label>
+                <select id="gen-type" class="select">
+                  <option value="text">Văn bản / URL</option>
+                  <option value="wifi">Wi-Fi (Tự động kết nối)</option>
+                  <option value="vcard">Danh bạ (vCard)</option>
+                  <option value="email">Email</option>
+                  <option value="phone">Điện thoại</option>
+                  <option value="geo">Tọa độ địa lý (Geo)</option>
+                </select>
+              </div>
+
+              <div id="gen-dynamic-fields"></div>
+
+              <div class="form-group">
+                <div class="metric-row">
+                  <label class="form-label" for="gen-size" style="margin: 0">Kích thước ảnh</label>
+                  <span id="gen-size-val" class="badge badge-indigo mono">384 px</span>
+                </div>
+                <input id="gen-size" type="range" min="128" max="1024" step="32" value="384" style="width: 100%; accent-color: var(--accent)" />
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="gen-ecc">Mức sửa lỗi (ECC)</label>
+                  <select id="gen-ecc" class="select">
+                    <option value="L">L — Thấp (7%)</option>
+                    <option value="M" selected>M — Tiêu chuẩn (15%)</option>
+                    <option value="Q">Q — Khá cao (25%)</option>
+                    <option value="H">H — Cao nhất (30%, nên dùng khi có logo)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gen-margin">Viền trắng (Quiet Zone)</label>
+                  <input id="gen-margin" class="input" type="number" min="1" max="10" value="4" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="gen-fg">Màu mã QR</label>
+                  <div class="color-field">
+                    <input id="gen-fg" type="color" value="#000000" />
+                    <input id="gen-fg-hex" class="input mono" type="text" value="#000000" maxlength="9" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gen-bg">Màu nền</label>
+                  <div class="color-field">
+                    <input id="gen-bg" type="color" value="#ffffff" />
+                    <input id="gen-bg-hex" class="input mono" type="text" value="#ffffff" maxlength="9" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="gen-logo">Chèn Logo ở giữa (tùy chọn — PNG/JPEG/WebP)</label>
+                <div class="btn-row">
+                  <input id="gen-logo" class="input" type="file" accept="image/png,image/jpeg,image/webp" style="flex: 1" />
+                  <button type="button" id="gen-logo-clear" class="btn btn-sm hidden">Bỏ logo</button>
+                </div>
+                <p id="gen-logo-hint" class="card-desc">
+                  Khi có logo, hệ thống tự động nâng mức sửa lỗi lên H (30%) để đảm bảo vẫn quét ổn định.
+                </p>
+              </div>
+
+              <div class="btn-row mt-16">
+                <button type="submit" id="gen-submit-btn" class="btn btn-primary">Tạo Mã QR</button>
+              </div>
+            </form>
+
+            <div id="gen-alert" class="mt-12"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Xem trước &amp; Tải xuống</h2>
+                <p class="card-desc">Ảnh QR được sinh trực tiếp từ Worker Pool và lưu Cache bằng ETag.</p>
+              </div>
+              <div id="gen-meta-badges" class="meta-badges"></div>
+            </div>
+
+            <div id="gen-preview-stage" class="qr-preview-stage">
+              <span style="color: var(--text-muted)">Nhập nội dung và nhấn "Tạo Mã QR" để xem trước.</span>
+            </div>
+
+            <div class="btn-row mt-16">
+              <button type="button" id="gen-dl-png" class="btn btn-emerald" disabled>Tải PNG</button>
+              <button type="button" id="gen-dl-svg" class="btn" disabled>Tải SVG</button>
+              <button type="button" id="gen-copy-payload" class="btn btn-sm" disabled>Chép chuỗi QR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SERVER MONITOR -->
+      <section id="tab-monitor" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Giám sát Sức khỏe &amp; Chống Nghẽn Server</h2>
+              <p class="card-desc">
+                Tự động lấy dữ liệu thời gian thực từ <code>GET /v1/stats</code> mỗi 2 giây khi tab đang mở.
+              </p>
+            </div>
+            <div class="btn-row">
+              <span id="mon-updated-badge" class="badge">Chưa cập nhật</span>
+              <button type="button" id="mon-toggle-btn" class="btn btn-sm">Tạm dừng</button>
+              <button type="button" id="mon-refresh-btn" class="btn btn-sm btn-primary">Làm mới ngay</button>
+            </div>
+          </div>
+
+          <div id="mon-alert"></div>
+
+          <div class="grid-4 mt-12">
+            <div class="kpi-card">
+              <div class="kpi-label">Worker Pool Threads</div>
+              <div id="mon-threads" class="kpi-value">--</div>
+              <div id="mon-completed" class="kpi-sub">Hoàn thành: -- tác vụ</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Tỷ lệ Cache Hit</div>
+              <div id="mon-cache-rate" class="kpi-value">--%</div>
+              <div id="mon-cache-detail" class="kpi-sub">Hits: -- • Misses: --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Event Loop</div>
+              <div id="mon-elu" class="kpi-value">--%</div>
+              <div id="mon-el-delay" class="kpi-sub">Độ trễ: -- ms</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Thời gian hoạt động</div>
+              <div id="mon-uptime" class="kpi-value">--</div>
+              <div id="mon-runtime" class="kpi-sub">Trung bình: -- ms/tác vụ</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="kpi-card">
+              <div class="metric-row">
+                <strong>Hàng đợi Worker Pool (Queue)</strong>
+                <span id="mon-queue-text" class="mono">0 / 0</span>
+              </div>
+              <div class="progress-track">
+                <div id="mon-queue-bar" class="progress-fill"></div>
+              </div>
+              <p id="mon-queue-note" class="kpi-sub mt-12">
+                Khi hàng đợi đầy, server tự động trả HTTP 503 + Retry-After sớm để tránh treo tiến trình.
+              </p>
+            </div>
+
+            <div class="kpi-card">
+              <div class="metric-row">
+                <strong>Bộ nhớ RAM tiến trình (RSS / Heap)</strong>
+                <span id="mon-ram-text" class="mono">-- MB / -- MB</span>
+              </div>
+              <div class="progress-track">
+                <div id="mon-ram-bar" class="progress-fill"></div>
+              </div>
+              <p id="mon-cache-items" class="kpi-sub mt-12">
+                Decode Cache: -- mục • Generate Cache: -- mục
+              </p>
+            </div>
+          </div>
+
+          <div id="mon-protection-card" class="kpi-card mt-16">
+            <div class="metric-row">
+              <strong>Trạng thái Bảo vệ Chống Nghẽn (Anti-Bottleneck)</strong>
+              <span id="mon-health-badge" class="badge badge-emerald">Ổn định</span>
+            </div>
+            <p id="mon-protection-summary" style="margin: 8px 0 0; color: var(--text-primary); font-size: 0.92rem">
+              Đang tải dữ liệu bảo vệ hệ thống...
+            </p>
+            <ul class="protection-list">
+              <li><strong>Tách luồng xử lý ảnh (Piscina Worker Pool):</strong> Toàn bộ công việc nặng (Sharp, ZXing, ZBar, WeChat) chạy ở Worker Thread, giữ Main Thread Fastify luôn rảnh cho HTTP I/O.</li>
+              <li><strong>Xả tải sớm (@fastify/under-pressure):</strong> Tự động giám sát Event Loop delay, mức sử dụng CPU và RAM; lập tức trả về HTTP 503 kèm <code>Retry-After</code> nếu hệ thống chạm ngưỡng an toàn.</li>
+              <li><strong>SHA-256 LRU Cache &amp; Single-Flight:</strong> Ảnh trùng lặp trả kết quả tức thì từ bộ nhớ đệm và gộp các request giống nhau đang chạy song song.</li>
+              <li><strong>Hybrid Client-First:</strong> Trình duyệt tự giải mã camera &amp; ảnh dễ qua Web Worker offline, giảm 85–95% tải CPU cho Server.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
