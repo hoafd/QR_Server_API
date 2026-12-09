@@ -11,7 +11,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test test/unit-and-api.test.js",
-    "benchmark": "node test/load-benchmark.js"
+    "benchmark": "node test/load-benchmark.js",
+    "check:network": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-network.ps1"
   },
   "dependencies": {
     "@fastify/cors": "^11.0.0",

@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -92,18 +93,44 @@ process.on('SIGTERM', () => {
   void shutdown('SIGTERM');
 });
 
+function getNetworkUrls(port) {
+  const ifaces = os.networkInterfaces();
+  const tailscale = [];
+  const lan = [];
+  for (const [name, list] of Object.entries(ifaces)) {
+    for (const addr of list || []) {
+      if (addr.family !== 'IPv4' || addr.internal) continue;
+      const parts = addr.address.split('.').map(Number);
+      const isTailscale =
+        /tailscale/i.test(name) ||
+        (parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127);
+      const url = `http://${addr.address}:${port}/`;
+      if (isTailscale) tailscale.push({ name, url, ip: addr.address });
+      else lan.push({ name, url, ip: addr.address });
+    }
+  }
+  return { tailscale, lan };
+}
+
 try {
   await app.listen({ host: config.host, port: config.port });
 
   const displayHost =
     config.host === '0.0.0.0' || config.host === '::' ? 'localhost' : config.host;
   const baseUrl = `http://${displayHost}:${config.port}`;
+  const { tailscale, lan } = getNetworkUrls(config.port);
 
   console.log('');
   console.log('==============================================================');
   console.log('  QR Server is running!');
   console.log('==============================================================');
-  console.log(`  Web UI & Dashboard : ${baseUrl}/`);
+  console.log(`  Local Web UI       : ${baseUrl}/`);
+  for (const item of tailscale) {
+    console.log(`  Tailscale URL      : ${item.url}  (${item.name})`);
+  }
+  for (const item of lan) {
+    console.log(`  LAN URL            : ${item.url}  (${item.name})`);
+  }
   console.log(`  Swagger API Docs   : ${baseUrl}/docs`);
   console.log(`  Liveness Health    : ${baseUrl}/healthz`);
   console.log(`  Readiness Probe    : ${baseUrl}/readyz`);
@@ -115,6 +142,12 @@ try {
       config.apiKeys.length > 0 ? 'API Key Enabled' : 'Open (Demo Mode)'
     }`
   );
+  if (tailscale.length > 0) {
+    console.log('--------------------------------------------------------------');
+    console.log('  [Tailscale Tip]');
+    console.log('  - Khong vao duoc tu dien thoai? Chay check-network.bat de mo Firewall.');
+    console.log(`  - Muon bat Camera HTTPS tren dien thoai: tailscale serve --bg ${config.port}`);
+  }
   console.log('==============================================================');
   console.log('');
 } catch (err) {

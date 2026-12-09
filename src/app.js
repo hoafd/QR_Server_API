@@ -116,9 +116,13 @@ export async function buildApp(customConfig = {}, options = {}) {
     healthCheckInterval: 500,
   });
 
-  // 2. @fastify/helmet with CSP compatible with Web UI, Web Worker, ZXing-WASM, Camera, and Swagger UI
+  // 2. @fastify/helmet with CSP compatible with Web UI, Web Worker, ZXing-WASM, Camera, Swagger UI,
+  //    AND plain HTTP LAN/Tailscale IP access (disable upgrade-insecure-requests & HSTS so mobile browsers don't break on http://100.x.x.x)
   await fastify.register(helmet, {
     global: true,
+    hsts: false,
+    crossOriginOpenerPolicy: false,
+    originAgentCluster: false,
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     contentSecurityPolicy: {
@@ -127,13 +131,14 @@ export async function buildApp(customConfig = {}, options = {}) {
         scriptSrc: ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:'],
         workerSrc: ["'self'", 'blob:'],
         styleSrc: ["'self'", "'unsafe-inline'"],
-        imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+        imgSrc: ["'self'", 'data:', 'blob:', 'https:', 'http:'],
         connectSrc: ["'self'", 'data:', 'blob:'],
         fontSrc: ["'self'", 'data:'],
         mediaSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
+        upgradeInsecureRequests: null,
       },
     },
   });

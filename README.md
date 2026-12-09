@@ -7,6 +7,7 @@ Giải pháp **QR API Server + Giao diện Web Hybrid Client-First** hoàn chỉ
 ## Khởi chạy nhanh (Không cần biết code)
 
 - **Windows:** Nhấp đúp vào file **`start.bat`** $\rightarrow$ script tự động tạo `.env` nếu chưa có, cho phép bạn **nhập cổng (Port) tùy chọn** (nhấn `Enter` để dùng mặc định **`3717`**) và tự mở trình duyệt **`http://localhost:3717`**.
+- **Truy cập từ Điện thoại / Tailscale / LAN:** Nhấp đúp **`check-network.bat`** để kiểm tra IP Tailscale, trạng thái server và tự động mở Windows Firewall cho cổng đang chạy (hoặc chạy `tailscale serve --bg 3717` để có link **HTTPS** mở được Camera trên điện thoại).
 - **Terminal:**
   ```bash
   npm install

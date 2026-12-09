@@ -98,6 +98,9 @@ if /I not "%QR_NO_BROWSER%"=="1" (
     start "" /b node -e "const url='http://127.0.0.1:!RUN_PORT!/healthz'; const openUrl='http://localhost:!RUN_PORT!'; const cp=require('node:child_process'); (async()=>{ for(let i=0;i<60;i++){ try{ const r=await fetch(url); if(r.ok){ cp.spawn('cmd',['/c','start','',openUrl],{detached:true,stdio:'ignore'}).unref(); return; } }catch{} await new Promise(r=>setTimeout(r,300)); } })()"
 )
 
+REM Kiem tra nhanh xem Windows Firewall da mo cong cho Tailscale/LAN chua
+powershell -NoProfile -Command "$p='!RUN_PORT!'; $ok = Get-NetFirewallRule -Direction Inbound -Enabled True -Action Allow -ErrorAction SilentlyContinue | Get-NetFirewallPortFilter -ErrorAction SilentlyContinue | Where-Object { $_.Protocol -eq 'TCP' -and $_.LocalPort -contains $p }; if (-not $ok) { Write-Host '[LUU Y MANG] Windows Firewall chua mo cong TCP ' -NoNewline -ForegroundColor Yellow; Write-Host $p -ForegroundColor Yellow; Write-Host '             Neu dien thoai/Tailscale khong vao duoc, hay chay check-network.bat' -ForegroundColor Yellow; Write-Host ('             Hoac dung HTTPS Tailscale: tailscale serve --bg ' + $p) -ForegroundColor Cyan }"
+
 node src/server.js --port !RUN_PORT!
 set "EXIT_CODE=!ERRORLEVEL!"
 echo.
