@@ -40,6 +40,7 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  overflow-x: clip;
   background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.13), transparent 42%),
     radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.08), transparent 36%),
     var(--bg-page);
@@ -48,6 +49,13 @@ body {
   font-size: 15px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+label {
+  touch-action: manipulation;
 }
 
 a {
@@ -282,6 +290,20 @@ textarea {
   background: var(--accent);
   color: #fff;
   box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+}
+
+.tab-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.tab-label-short {
+  display: none;
+}
+
+.mobile-quick-links {
+  display: none;
 }
 
 .tab-panel {
@@ -1042,27 +1064,295 @@ textarea {
 }
 
 @media (max-width: 900px) {
-  .grid-2,
-  .grid-4 {
+  .grid-2 {
     grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
-  .grid-3,
+@media (max-width: 768px) {
+  /* Compact single-row mobile header */
+  .header-inner {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .brand {
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .brand-logo svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .brand-title {
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub,
+  .desktop-only {
+    display: none !important;
+  }
+
+  .header-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    padding: 5px 9px;
+    font-size: 0.74rem;
+    max-width: 132px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .apikey-bar {
+    padding: 0 12px 10px;
+  }
+
+  .apikey-inner {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .apikey-inner input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  /* Main container with bottom clearance for fixed mobile tab bar */
+  .container {
+    padding: 12px 12px calc(88px + env(safe-area-inset-bottom));
+  }
+
+  /* Native-style fixed bottom navigation bar */
+  .tabs-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    margin: 0;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    background: rgba(11, 17, 32, 0.96);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.55);
+    gap: 2px;
+    overflow: visible;
+  }
+
+  .tab-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 2px;
+    min-height: 52px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 10px;
+  }
+
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: #c7d2fe;
+    border-color: var(--accent-border);
+    box-shadow: none;
+  }
+
+  .tab-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tab-label-full {
+    display: none;
+  }
+
+  .tab-label-short {
+    display: block;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .mobile-quick-links {
+    display: flex;
+  }
+
+  /* Cards & Forms */
+  .card {
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .card-header {
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 0.98rem;
+  }
+
+  .card-desc {
+    font-size: 0.81rem;
+  }
+
+  /* Prevent iOS Safari input auto-zoom (must be >= 16px) */
+  .input,
+  .select,
+  .textarea {
+    font-size: 16px;
+    padding: 10px 12px;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Touch-friendly tap targets (>= 44px) */
+  .btn {
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+  }
+
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+
   .form-row {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
-  .header-inner {
-    padding: 10px 14px;
-  }
-  .container {
-    padding: 14px 14px 36px;
-  }
+
   .url-bar {
     flex-direction: column;
+    gap: 8px;
+  }
+
+  .url-bar .btn {
+    width: 100%;
+  }
+
+  /* Portrait-friendly camera viewfinder on phones */
+  .viewfinder-wrap {
+    aspect-ratio: 3 / 4;
+    max-height: 54dvh;
+  }
+
+  .reticle {
+    width: 70%;
+    max-width: 250px;
+  }
+
+  .camera-hud {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+
+  .camera-hud .badge {
+    font-size: 0.69rem;
+    padding: 3px 7px;
+  }
+
+  #tab-camera .btn-row.mt-16 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #camera-server-btn {
+    grid-column: 1 / -1;
+  }
+
+  /* Compact dropzone & checkboxes */
+  .dropzone {
+    padding: 20px 14px;
+  }
+
+  .dropzone-icon {
+    font-size: 1.6rem;
+  }
+
+  .checkbox-list {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .checkbox-item {
+    min-height: 32px;
+  }
+
+  /* Compact 2x2 KPI dashboard cards */
+  .kpi-card {
+    padding: 12px;
+  }
+
+  .kpi-label {
+    font-size: 0.7rem;
+  }
+
+  .kpi-value {
+    font-size: 1.25rem;
+  }
+
+  .kpi-sub {
+    font-size: 0.74rem;
+  }
+
+  /* Generator buttons full-width friendly */
+  #gen-submit-btn {
+    width: 100%;
+  }
+
+  .qr-preview-stage {
+    min-height: 240px;
+    padding: 14px;
+  }
+
+  /* Batch table tighter on small screens */
+  .data-table th,
+  .data-table td {
+    padding: 8px 9px;
+    font-size: 0.8rem;
+  }
+
+  /* Toast positioned cleanly above bottom nav bar */
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    max-width: none;
   }
 }

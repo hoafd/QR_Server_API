@@ -2,8 +2,11 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1120" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>QR Server Studio — Giải mã Hybrid &amp; Tạo mã QR</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
@@ -30,10 +33,10 @@
         <div class="header-actions">
           <div id="server-status-pill" class="status-pill" title="Trạng thái kết nối tới API Server">
             <span class="status-dot"></span>
-            <span id="server-status-text">Đang kiểm tra Server...</span>
+            <span id="server-status-text">Đang kiểm tra...</span>
           </div>
-          <a class="header-link" href="/docs" target="_blank" rel="noopener noreferrer">Swagger Docs</a>
-          <a class="header-link" href="/metrics" target="_blank" rel="noopener noreferrer">Prometheus</a>
+          <a class="header-link desktop-only" href="/docs" target="_blank" rel="noopener noreferrer">Swagger Docs</a>
+          <a class="header-link desktop-only" href="/metrics" target="_blank" rel="noopener noreferrer">Prometheus</a>
           <button type="button" id="apikey-toggle-btn" class="btn btn-sm" aria-expanded="false" aria-controls="apikey-bar">
             API Key
           </button>
@@ -59,19 +62,48 @@
     <main class="container">
       <nav class="tabs-nav" role="tablist" aria-label="Chức năng chính">
         <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="camera">
-          Quét Camera (Hybrid)
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span class="tab-label-full">Quét Camera (Hybrid)</span>
+          <span class="tab-label-short">Camera</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="upload">
-          Quét Ảnh / URL
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span class="tab-label-full">Quét Ảnh / URL</span>
+          <span class="tab-label-short">Ảnh/URL</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="batch">
-          Quét Hàng Loạt
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span class="tab-label-full">Quét Hàng Loạt</span>
+          <span class="tab-label-short">Hàng loạt</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="generate">
-          Tạo Mã QR
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M14 20h7"></path>
+          </svg>
+          <span class="tab-label-full">Tạo Mã QR</span>
+          <span class="tab-label-short">Tạo QR</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="monitor">
-          Giám sát Server
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span class="tab-label-full">Giám sát Server</span>
+          <span class="tab-label-short">Server</span>
         </button>
       </nav>
 
@@ -135,6 +167,10 @@
             <div id="camera-history-wrap" class="mt-16 hidden">
               <h3 class="form-label">Lịch sử quét gần đây</h3>
               <div id="camera-history" class="result-box"></div>
+            </div>
+            <div class="btn-row mt-16 mobile-quick-links">
+              <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener noreferrer">Mở Swagger API Docs</a>
+              <a class="btn btn-sm" href="/metrics" target="_blank" rel="noopener noreferrer">Xem Prometheus Metrics</a>
             </div>
           </div>
         </div>
@@ -209,6 +245,10 @@
             </div>
             <div id="upload-result">
               <div class="result-empty">Chưa có ảnh nào được quét. Hãy tải ảnh lên hoặc nhập URL ở bên trái.</div>
+            </div>
+            <div class="btn-row mt-16 mobile-quick-links">
+              <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener noreferrer">Mở Swagger API Docs</a>
+              <a class="btn btn-sm" href="/metrics" target="_blank" rel="noopener noreferrer">Xem Prometheus Metrics</a>
             </div>
           </div>
         </div>
@@ -295,6 +335,10 @@
               </thead>
               <tbody id="batch-tbody"></tbody>
             </table>
+            <div class="btn-row mt-16 mobile-quick-links">
+              <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener noreferrer">Mở Swagger API Docs</a>
+              <a class="btn btn-sm" href="/metrics" target="_blank" rel="noopener noreferrer">Xem Prometheus Metrics</a>
+            </div>
           </div>
         </div>
       </section>
@@ -403,6 +447,10 @@
               <button type="button" id="gen-dl-svg" class="btn" disabled>Tải SVG</button>
               <button type="button" id="gen-copy-payload" class="btn btn-sm" disabled>Chép chuỗi QR</button>
             </div>
+            <div class="btn-row mt-16 mobile-quick-links">
+              <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener noreferrer">Mở Swagger API Docs</a>
+              <a class="btn btn-sm" href="/metrics" target="_blank" rel="noopener noreferrer">Xem Prometheus Metrics</a>
+            </div>
           </div>
         </div>
       </section>
@@ -491,6 +539,10 @@
               <li><strong>SHA-256 LRU Cache &amp; Single-Flight:</strong> Ảnh trùng lặp trả kết quả tức thì từ bộ nhớ đệm và gộp các request giống nhau đang chạy song song.</li>
               <li><strong>Hybrid Client-First:</strong> Trình duyệt tự giải mã camera &amp; ảnh dễ qua Web Worker offline, giảm 85–95% tải CPU cho Server.</li>
             </ul>
+            <div class="btn-row mt-16 mobile-quick-links">
+              <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener noreferrer">Mở Swagger API Docs</a>
+              <a class="btn btn-sm" href="/metrics" target="_blank" rel="noopener noreferrer">Xem Prometheus Metrics</a>
+            </div>
           </div>
         </div>
       </section>
