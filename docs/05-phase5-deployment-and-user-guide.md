@@ -12,15 +12,16 @@ Bạn chỉ cần làm đúng **1 bước**:
 
 Script `start.bat` sẽ tự động làm toàn bộ mọi thứ giúp bạn:
 - Kiểm tra máy đã cài Node.js hay chưa.
-- Tự tạo file cấu hình `.env` từ `.env.example` nếu chưa có.
+- Tự tạo file cấu hình `.env` từ `.env.example` nếu chưa có (kể cả khi chạy `npm start` bằng terminal cũng tự tạo, bạn **không cần tạo tay**).
 - Tự cài thư viện (`npm install`) nếu thư mục `node_modules` chưa tồn tại.
-- Khởi động Server tại địa chỉ **`http://localhost:3000`**.
+- Cho phép bạn **chọn cổng (Port) muốn chạy** (chỉ cần nhấn `Enter` để dùng cổng mặc định **`3717`**, hoặc nhập số cổng bất kỳ như `8080`).
+- Khởi động Server tại địa chỉ **`http://localhost:3717`** (hoặc cổng bạn vừa chọn).
 
-### Các đường dẫn hữu ích sau khi khởi động:
-- **Giao diện Web sử dụng trực tiếp (Tiếng Việt):** `http://localhost:3000`
-- **Tài liệu API tương tác (Swagger UI — bấm nút Try it out để test):** `http://localhost:3000/docs`
-- **Kiểm tra server sống (`/healthz`) & sẵn sàng (`/readyz`):** `http://localhost:3000/healthz`
-- **Số liệu Prometheus (cho Grafana):** `http://localhost:3000/metrics`
+### Các đường dẫn hữu ích sau khi khởi động (cổng mặc định `3717`):
+- **Giao diện Web sử dụng trực tiếp (Tiếng Việt):** `http://localhost:3717`
+- **Tài liệu API tương tác (Swagger UI — bấm nút Try it out để test):** `http://localhost:3717/docs`
+- **Kiểm tra server sống (`/healthz`) & sẵn sàng (`/readyz`):** `http://localhost:3717/healthz`
+- **Số liệu Prometheus (cho Grafana):** `http://localhost:3717/metrics`
 
 ---
 
@@ -63,7 +64,11 @@ ALLOW_PRIVATE_URLS=false
 Dự án đã tích hợp sẵn [`Dockerfile`](../Dockerfile) (chạy user không có quyền root `node`, image nhẹ `node:22-slim`, có sẵn `HEALTHCHECK`) và [`docker-compose.yml`](../docker-compose.yml):
 
 ```bash
+# Chạy cổng mặc định 3717
 docker compose up -d --build
+
+# Hoặc chạy trên cổng khác (ví dụ 8080)
+PORT=8080 docker compose up -d --build
 ```
 
 Để kiểm tra log hoạt động:

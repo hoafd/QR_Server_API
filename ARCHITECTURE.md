@@ -152,7 +152,7 @@ QR-Server/
 Dự án được thiết kế **độc lập môi trường (Environment-Agnostic)**:
 - **Chạy trực tiếp trên máy thật (Host Windows/Linux/macOS):** Dùng binary biên dịch sẵn (Node-API v9 cho `sharp`, WASM cho `zxing-wasm`/`zbar-wasm`/`qr-scanner-wechat`), không cần Python, không cần build C++. Chạy bằng `start.bat` hoặc `npm start`.
 - **Chạy trong Docker (`Dockerfile` + `docker-compose.yml`):** Đóng gói trên `node:22-slim`, chạy dưới user không có quyền root (`USER node`), tự cài bản native Linux tương ứng trong image và tách biệt hoàn toàn với `node_modules` ngoài máy thật.
-- Có thể chuyển đổi qua lại giữa 2 chế độ bất kỳ lúc nào (hoặc chạy đồng thời bằng cách đặt 2 cổng `PORT` khác nhau, ví dụ `3000` và `3001`).
+- Có thể chuyển đổi qua lại giữa 2 chế độ bất kỳ lúc nào (hoặc chạy đồng thời bằng cách đặt 2 cổng `PORT` khác nhau, ví dụ máy ngoài `3717` và Docker `3718`).
 
 ---
 

@@ -6,15 +6,17 @@ Giải pháp **QR API Server + Giao diện Web Hybrid Client-First** hoàn chỉ
 
 ## Khởi chạy nhanh (Không cần biết code)
 
-- **Windows:** Nhấp đúp vào file **`start.bat`** $\rightarrow$ trình duyệt sẽ tự mở **`http://localhost:3000`**.
+- **Windows:** Nhấp đúp vào file **`start.bat`** $\rightarrow$ script tự động tạo `.env` nếu chưa có, cho phép bạn **nhập cổng (Port) tùy chọn** (nhấn `Enter` để dùng mặc định **`3717`**) và tự mở trình duyệt **`http://localhost:3717`**.
 - **Terminal:**
   ```bash
   npm install
-  npm start
+  npm start                    # Chạy cổng mặc định 3717 (tự tạo .env nếu chưa có)
+  npm start -- --port 8080     # Hoặc chọn cổng tùy ý qua tham số --port / -p
   ```
 - **Docker:**
   ```bash
-  docker compose up -d --build
+  docker compose up -d --build                 # Mặc định cổng 3717
+  PORT=8080 docker compose up -d --build       # Hoặc chọn cổng tùy ý
   ```
 
 ---

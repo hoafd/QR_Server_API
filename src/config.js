@@ -28,7 +28,7 @@ const maxThreads = Math.max(1, envInt('WORKER_THREADS', defaultMaxThreads));
 export const config = Object.freeze({
   env: process.env.NODE_ENV || 'development',
   host: process.env.HOST || '0.0.0.0',
-  port: envInt('PORT', 3000),
+  port: envInt('PORT', 3717),
   logLevel: process.env.LOG_LEVEL || 'info',
 
   // Auth (optional: if empty, API is open for local/demo use)
