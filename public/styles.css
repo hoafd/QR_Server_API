@@ -1128,6 +1128,12 @@ textarea {
     text-overflow: ellipsis;
   }
 
+  .header-link {
+    padding: 5px 9px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
   .apikey-bar {
     padding: 0 12px 10px;
   }
@@ -1355,4 +1361,105 @@ textarea {
     bottom: calc(74px + env(safe-area-inset-bottom));
     max-width: none;
   }
+
+  .guide-container {
+    padding-bottom: 36px;
+  }
+
+  .guide-lang-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* API Guide Page */
+.guide-container {
+  scroll-behavior: smooth;
+}
+
+.guide-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.guide-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.guide-pill:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: #c7d2fe;
+  text-decoration: none;
+}
+
+.guide-lang-bar {
+  position: sticky;
+  top: 66px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(17, 24, 39, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+}
+
+.method-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-right: 4px;
+}
+
+.method-get {
+  background: var(--emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+.method-post {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: #a5b4fc;
+}
+
+.code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.guide-pre {
+  max-height: 360px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.card[id] {
+  scroll-margin-top: 130px;
 }

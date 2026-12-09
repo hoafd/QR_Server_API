@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0b1120" />
+    <title>Hướng dẫn tích hợp API — QR Server Studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <a href="/" class="brand-logo" aria-label="Quay lại QR Server Studio">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3z"></path>
+              <path d="M20 14v3h-1"></path>
+              <path d="M14 20h7"></path>
+            </svg>
+          </a>
+          <div>
+            <h1 class="brand-title">Hướng dẫn API QR Server</h1>
+            <p class="brand-sub">Tài liệu tiếng Việt • Code mẫu Copy 1 chạm • Thử trực tiếp</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="guide-status-pill" class="status-pill" title="Trạng thái kết nối tới API Server">
+            <span class="status-dot"></span>
+            <span id="guide-status-text">Đang kiểm tra...</span>
+          </div>
+          <a class="header-link" href="/">← Studio</a>
+          <a class="header-link desktop-only" href="/docs" target="_blank" rel="noopener noreferrer">Swagger UI</a>
+          <a class="header-link desktop-only" href="/metrics" target="_blank" rel="noopener noreferrer">Prometheus</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container guide-container">
+      <!-- HERO + LIVE CONFIG -->
+      <section class="card guide-hero">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" style="font-size: 1.25rem">Tích hợp QR Server API trong 2 phút</h2>
+            <p class="card-desc">
+              Mọi đoạn code mẫu bên dưới tự động cập nhật theo địa chỉ Server hiện tại của bạn. Nhấn nút <strong>Sao chép</strong> để dán thẳng vào Terminal, Web hoặc App.
+            </p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-sm" href="/docs" target="_blank" rel="noopener noreferrer">Mở Swagger OpenAPI</a>
+            <a class="btn btn-sm btn-primary" href="#live-tester">Thử API ngay</a>
+          </div>
+        </div>
+
+        <div class="form-row mt-12">
+          <div class="form-group" style="margin-bottom: 0">
+            <label class="form-label" for="guide-base-url">Địa chỉ Server (Base URL)</label>
+            <input id="guide-base-url" class="input mono" type="url" placeholder="http://localhost:3717" />
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label class="form-label" for="guide-api-key">API Key (để trống nếu chưa bật xác thực)</label>
+            <input id="guide-api-key" class="input mono" type="text" placeholder="Tùy chọn — ví dụ: my-secret-key" autocomplete="off" />
+          </div>
+        </div>
+
+        <div id="guide-live-limits" class="meta-badges mt-16">
+          <span class="badge badge-indigo">Đang đọc cấu hình hiện tại của Server...</span>
+        </div>
+
+        <nav class="guide-toc mt-16" aria-label="Mục lục hướng dẫn API">
+          <a class="guide-pill" href="#sec-overview">1. Danh sách Endpoint</a>
+          <a class="guide-pill" href="#sec-decode">2. Giải mã 1 ảnh</a>
+          <a class="guide-pill" href="#sec-batch-decode">3. Giải mã hàng loạt</a>
+          <a class="guide-pill" href="#sec-generate">4. Tạo mã QR</a>
+          <a class="guide-pill" href="#sec-batch-generate">5. Tạo QR hàng loạt</a>
+          <a class="guide-pill" href="#sec-system">6. Giám sát &amp; Health</a>
+          <a class="guide-pill" href="#sec-capacity">7. Sức tải 1 lõi &amp; Số 24</a>
+          <a class="guide-pill" href="#sec-errors">8. Bảng mã lỗi HTTP</a>
+          <a class="guide-pill" href="#live-tester">9. Thử nhanh trực tiếp</a>
+        </nav>
+      </section>
+
+      <!-- LANGUAGE SWITCHER BAR -->
+      <div class="guide-lang-bar mt-16" role="tablist" aria-label="Chọn ngôn ngữ code mẫu">
+        <span class="form-label" style="margin: 0">Ngôn ngữ code mẫu:</span>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-primary guide-lang-btn" data-lang="curl">cURL (Terminal)</button>
+          <button type="button" class="btn btn-sm guide-lang-btn" data-lang="js">JavaScript (fetch)</button>
+          <button type="button" class="btn btn-sm guide-lang-btn" data-lang="python">Python (requests)</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1: ENDPOINT OVERVIEW -->
+      <section id="sec-overview" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1. Tổng quan toàn bộ Endpoint &amp; Xác thực</h2>
+            <p class="card-desc">
+              Nếu bạn đặt <code>API_KEYS</code> trong file <code>.env</code>, hãy gửi kèm header <code>X-API-Key: &lt;key&gt;</code> hoặc <code>Authorization: Bearer &lt;key&gt;</code> cho các API dưới <code>/v1/*</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Phương thức</th>
+                <th>Đường dẫn</th>
+                <th>Chức năng chính</th>
+                <th>Ghi chú quan trọng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td class="mono">/v1/qr/decode</td>
+                <td>Giải mã QR từ 1 ảnh</td>
+                <td>Nhận file upload, binary <code>image/*</code>, JSON Base64 hoặc URL (có chống SSRF)</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td class="mono">/v1/qr/decode/batch</td>
+                <td>Giải mã nhiều ảnh cùng lúc</td>
+                <td>Tối đa <code>MAX_BATCH_DECODE</code> (mặc định 15 ảnh/lần), hỗ trợ kết quả từng ảnh độc lập</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span></td>
+                <td class="mono">/v1/qr/generate</td>
+                <td>Tạo mã QR nhanh qua URL</td>
+                <td>Trả ảnh PNG/SVG/WebP trực tiếp (dùng được trong thẻ <code>&lt;img src="..."&gt;</code>) hoặc JSON <code>dataUrl</code></td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td class="mono">/v1/qr/generate</td>
+                <td>Tạo mã QR nâng cao + Logo</td>
+                <td>Hỗ trợ Wi-Fi, vCard, Email, Phone, Geo và chèn Logo giữa mã (tự nâng ECC lên H)</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-post">POST</span></td>
+                <td class="mono">/v1/qr/generate/batch</td>
+                <td>Tạo nhiều mã QR một lượt</td>
+                <td>Tối đa <code>MAX_BATCH_GENERATE</code> (mặc định 50 mã/lần)</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span></td>
+                <td class="mono">/healthz • /readyz</td>
+                <td>Kiểm tra sống &amp; sẵn sàng</td>
+                <td><code>/readyz</code> trả 503 khi server quá tải (dùng cho Docker/Load Balancer)</td>
+              </tr>
+              <tr>
+                <td><span class="method-badge method-get">GET</span></td>
+                <td class="mono">/v1/stats • /metrics</td>
+                <td>Thống kê JSON &amp; Prometheus</td>
+                <td>Theo dõi Worker Pool, Queue, RAM, Event Loop và tỷ lệ Cache Hit</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SINGLE DECODE -->
+      <section id="sec-decode" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="method-badge method-post">POST</span>
+              <span class="mono">/v1/qr/decode</span> — Giải mã 1 ảnh
+            </h2>
+            <p class="card-desc">
+              Hỗ trợ 3 cách gửi dữ liệu: <strong>Multipart File</strong> (field <code>file</code>), <strong>JSON URL / Base64</strong>, hoặc <strong>Raw Binary</strong> (<code>Content-Type: image/png</code>). Chạy chuỗi 4 tầng chống nghẽn (ZXing → Sharp+ZXing → ZBar → WeChat/SAHI).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="code-block-head">
+              <strong>Cách A: Tải file ảnh lên (Multipart)</strong>
+              <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="decodeFile">Sao chép</button>
+            </div>
+            <pre id="snippet-decodeFile" class="code-text-pre guide-pre"></pre>
+
+            <div class="code-block-head mt-12">
+              <strong>Cách B: Giải mã từ URL ảnh công khai (JSON)</strong>
+              <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="decodeUrl">Sao chép</button>
+            </div>
+            <pre id="snippet-decodeUrl" class="code-text-pre guide-pre"></pre>
+          </div>
+
+          <div>
+            <div class="code-block-head">
+              <strong>Tham số tùy chọn (Query hoặc Body)</strong>
+            </div>
+            <div class="table-wrap" style="margin-top: 0">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tham số</th>
+                    <th>Mặc định</th>
+                    <th>Ý nghĩa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">multi</td>
+                    <td class="mono">false</td>
+                    <td>Đặt <code>true</code> để quét nhiều mã QR trong cùng 1 ảnh</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">enableHardFallback</td>
+                    <td class="mono">true</td>
+                    <td>Bật tầng cứu ảnh mờ/nhỏ/nghiêng (đặt <code>false</code> nếu cần phản hồi siêu nhanh)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono">parsePayload</td>
+                    <td class="mono">true</td>
+                    <td>Tự phân tích URL, Wi-Fi, vCard, VietQR, Email, Phone, Geo</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="code-block-head mt-12">
+              <strong>Ví dụ kết quả trả về (HTTP 200)</strong>
+            </div>
+            <pre class="code-text-pre guide-pre">{
+  "ok": true,
+  "count": 1,
+  "codes": [
+    {
+      "text": "https://example.com",
+      "format": "QRCode",
+      "eccLevel": "M",
+      "parsed": {
+        "type": "url",
+        "details": { "url": "https://example.com" }
+      }
+    }
+  ],
+  "engine": "fast-zxing",
+  "stage": 1,
+  "durationMs": 12.4,
+  "cached": false
+}</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: BATCH DECODE -->
+      <section id="sec-batch-decode" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="method-badge method-post">POST</span>
+              <span class="mono">/v1/qr/decode/batch</span> — Giải mã hàng loạt
+            </h2>
+            <p class="card-desc">
+              Gửi tối đa <code>MAX_BATCH_DECODE</code> ảnh (mặc định 15) qua <code>multipart/form-data</code> hoặc JSON mảng <code>items</code>. Các ảnh được xử lý với độ đồng thời giới hạn theo số lõi CPU để không làm tắc server. Ảnh nào lỗi chỉ báo lỗi riêng dòng đó, không làm hỏng cả lô.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-block-head">
+          <strong>Code mẫu gửi nhiều ảnh cùng lúc</strong>
+          <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="batchDecode">Sao chép</button>
+        </div>
+        <pre id="snippet-batchDecode" class="code-text-pre guide-pre"></pre>
+      </section>
+
+      <!-- SECTION 4: GENERATE QR -->
+      <section id="sec-generate" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="method-badge method-get">GET</span>
+              <span class="method-badge method-post">POST</span>
+              <span class="mono">/v1/qr/generate</span> — Tạo mã QR
+            </h2>
+            <p class="card-desc">
+              Hỗ trợ xuất <code>png</code>, <code>svg</code>, <code>webp</code>, <code>dataUrl</code>. Tự động gắn <code>ETag</code> &amp; <code>Cache-Control</code> (trả <code>304 Not Modified</code> nếu trình duyệt đã lưu cache). Khi chèn logo qua <code>POST</code>, server tự nâng mức sửa lỗi lên <code>H</code> (30%).
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="code-block-head">
+              <strong>Cách A: Tạo nhanh ảnh PNG bằng GET</strong>
+              <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="genGet">Sao chép</button>
+            </div>
+            <pre id="snippet-genGet" class="code-text-pre guide-pre"></pre>
+          </div>
+
+          <div>
+            <div class="code-block-head">
+              <strong>Cách B: Tạo QR Wi-Fi / vCard tùy chỉnh bằng POST JSON</strong>
+              <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="genPost">Sao chép</button>
+            </div>
+            <pre id="snippet-genPost" class="code-text-pre guide-pre"></pre>
+          </div>
+        </div>
+
+        <div class="table-wrap mt-12">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tham số</th>
+                <th>Giá trị hợp lệ</th>
+                <th>Mặc định</th>
+                <th>Mô tả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">data</td>
+                <td>Chuỗi tối đa 2953 bytes UTF-8</td>
+                <td>Bắt buộc (nếu không dùng <code>payload</code>)</td>
+                <td>Nội dung văn bản / link cần mã hóa</td>
+              </tr>
+              <tr>
+                <td class="mono">type + payload</td>
+                <td class="mono">text, url, wifi, vcard, email, phone, geo</td>
+                <td class="mono">text</td>
+                <td>Dựng tự động chuẩn QR (ví dụ <code>WIFI:T:WPA;S:...;;</code>)</td>
+              </tr>
+              <tr>
+                <td class="mono">format</td>
+                <td class="mono">png, svg, webp, dataUrl</td>
+                <td class="mono">png</td>
+                <td>Định dạng đầu ra (<code>dataUrl</code> trả JSON chứa chuỗi Base64)</td>
+              </tr>
+              <tr>
+                <td class="mono">size / margin</td>
+                <td class="mono">size: 64–2048 px • margin: 0–16</td>
+                <td class="mono">300 / 4</td>
+                <td>Kích thước ảnh và độ rộng viền trắng (Quiet Zone)</td>
+              </tr>
+              <tr>
+                <td class="mono">ecc</td>
+                <td class="mono">L (7%), M (15%), Q (25%), H (30%)</td>
+                <td class="mono">M (H nếu có logo)</td>
+                <td>Mức chịu lỗi khi mã bị bẩn hoặc che logo</td>
+              </tr>
+              <tr>
+                <td class="mono">fgColor / bgColor</td>
+                <td>Mã màu Hex (<code>#000000</code>)</td>
+                <td class="mono">#000000 / #ffffff</td>
+                <td>Màu chấm QR và màu nền</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 5: BATCH GENERATE -->
+      <section id="sec-batch-generate" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="method-badge method-post">POST</span>
+              <span class="mono">/v1/qr/generate/batch</span> — Tạo hàng loạt mã QR
+            </h2>
+            <p class="card-desc">
+              Sinh cùng lúc tối đa 50 mã QR (định dạng <code>dataUrl</code> hoặc <code>svg</code>) trong 1 request JSON.
+            </p>
+          </div>
+        </div>
+
+        <div class="code-block-head">
+          <strong>Code mẫu tạo nhiều mã QR</strong>
+          <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="batchGen">Sao chép</button>
+        </div>
+        <pre id="snippet-batchGen" class="code-text-pre guide-pre"></pre>
+      </section>
+
+      <!-- SECTION 6: SYSTEM -->
+      <section id="sec-system" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <span class="method-badge method-get">GET</span>
+              Hệ thống &amp; Giám sát
+            </h2>
+            <p class="card-desc">Kiểm tra tình trạng server, thông số Worker Pool và xuất chỉ số cho Grafana/Prometheus.</p>
+          </div>
+        </div>
+
+        <div class="code-block-head">
+          <strong>Kiểm tra sức khỏe &amp; thông số hàng đợi</strong>
+          <button type="button" class="btn btn-sm guide-copy-btn" data-snippet="systemCheck">Sao chép</button>
+        </div>
+        <pre id="snippet-systemCheck" class="code-text-pre guide-pre"></pre>
+      </section>
+
+      <!-- SECTION 7: 1-CORE CAPACITY & NUMBER 24 -->
+      <section id="sec-capacity" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">7. Sức tải thực tế trên 1 lõi CPU &amp; Giải thích con số 24</h2>
+            <p class="card-desc">
+              Con số <code>0 / 24</code> bạn thấy ở tab <strong>Giám sát Server</strong> là <strong>độ dài hàng đợi tối đa (<code>WORKER_MAX_QUEUE = số lõi × 6</code>)</strong> khi chạy với 4 Worker Thread — <strong>không phải</strong> số ảnh xử lý mỗi giây.
+            </p>
+          </div>
+          <span class="badge badge-amber">Đo thực tế bằng WORKER_THREADS=1</span>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Loại ảnh đầu vào (trên 1 lõi CPU)</th>
+                <th>Thời gian / ảnh</th>
+                <th>Tốc độ tối đa (1 lõi)</th>
+                <th>Tầng xử lý</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ảnh trùng lặp (đã nằm trong LRU Cache)</td>
+                <td class="mono">~0.3 ms</td>
+                <td><strong style="color: var(--emerald)">~900 – 2.800 req/giây</strong></td>
+                <td>Cache / Single-Flight</td>
+              </tr>
+              <tr>
+                <td>Ảnh QR rõ, kích thước nhỏ–vừa (320–800px)</td>
+                <td class="mono">~8 – 15 ms</td>
+                <td><strong style="color: var(--emerald)">~65 – 120 ảnh/giây</strong></td>
+                <td>Tầng 1 (Fast ZXing)</td>
+              </tr>
+              <tr>
+                <td>Ảnh chụp điện thoại thật (2–12 MP, nén JPEG)</td>
+                <td class="mono">~40 – 90 ms</td>
+                <td><strong style="color: var(--sky)">~12 – 25 ảnh/giây</strong></td>
+                <td>Tầng 1–2 (Sharp + ZXing)</td>
+              </tr>
+              <tr>
+                <td>Ảnh lớn có QR siêu nhỏ ở góc (1800px)</td>
+                <td class="mono">~100 – 500 ms</td>
+                <td><strong style="color: var(--amber)">~2 – 10 ảnh/giây</strong></td>
+                <td>Tầng 2–4 (ZBar / SAHI)</td>
+              </tr>
+              <tr>
+                <td>Ảnh KHÔNG có QR / quá mờ (quét cạn 4 tầng)</td>
+                <td class="mono">~900 – 1.500 ms</td>
+                <td><strong style="color: var(--rose)">~0.7 – 1.1 ảnh/giây</strong></td>
+                <td>Cả 4 tầng → HTTP 422</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert alert-warn mt-12">
+          <strong>Con số 24 có an toàn nếu chỉ chạy 1 lõi CPU không?</strong><br />
+          • <strong>Không an toàn nếu gặp ảnh khó/ảnh lỗi:</strong> Mỗi tác vụ có giới hạn chờ <code>WORKER_TASK_TIMEOUT_MS = 10 giây</code>. Nếu hàng đợi cho xếp 24 ảnh cùng lúc trên 1 lõi mà toàn ảnh mờ/không có QR (~1 giây/ảnh), từ ảnh thứ 11 trở đi sẽ chờ quá 10 giây và bị lỗi <strong>HTTP 504 Timeout</strong>, đồng thời tốn ~120–240 MB RAM giữ buffer.<br />
+          • <strong>Mức an toàn cho 1 lõi:</strong> Server đã tự tính <code>WORKER_MAX_QUEUE = WORKER_THREADS × 6</code> → trên 1 lõi là <strong>6 ảnh chờ</strong> (tối đa an toàn là <strong>6–8</strong>). Nếu cần chịu tải cao hơn trên VPS 1 lõi, hãy bật chế độ <strong>Hybrid Client-First</strong> (để trình duyệt tự quét 90% ảnh dễ) hoặc tắt tầng nặng bằng <code>enableHardFallback=false</code> cho các API cần tốc độ cao.
+        </div>
+
+        <div class="grid-2 mt-12">
+          <div class="kpi-card">
+            <div class="kpi-label">Cấu hình .env khuyên dùng cho VPS 1 lõi (1 vCPU / 1 GB RAM)</div>
+            <pre class="code-text-pre mt-12">WORKER_THREADS=1
+WORKER_MIN_THREADS=1
+WORKER_MAX_QUEUE=6
+MAX_BATCH_DECODE=8
+MAX_RSS_MB=768
+MAX_HEAP_USED_MB=384</pre>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Cấu hình mặc định cho Máy 4+ lõi (4+ vCPU / 2+ GB RAM)</div>
+            <pre class="code-text-pre mt-12">WORKER_THREADS=4
+WORKER_MIN_THREADS=2
+WORKER_MAX_QUEUE=24
+MAX_BATCH_DECODE=15
+MAX_RSS_MB=1536
+MAX_HEAP_USED_MB=768</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: HTTP STATUS CODES -->
+      <section id="sec-errors" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">8. Bảng mã lỗi HTTP &amp; Cách xử lý ở ứng dụng gọi API</h2>
+            <p class="card-desc">Mọi phản hồi lỗi đều có cấu trúc JSON thống nhất: <code>{"ok": false, "error": "...", "message": "..."}</code>.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 0">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã HTTP</th>
+                <th>Mã lỗi (error)</th>
+                <th>Nguyên nhân</th>
+                <th>Cách xử lý khuyên dùng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">400</td>
+                <td class="mono">BAD_REQUEST / BATCH_LIMIT_EXCEEDED</td>
+                <td>Thiếu tham số, sai định dạng màu/size hoặc vượt quá số ảnh batch</td>
+                <td>Kiểm tra lại dữ liệu gửi lên trước khi gọi lại</td>
+              </tr>
+              <tr>
+                <td class="mono">401</td>
+                <td class="mono">UNAUTHORIZED</td>
+                <td>Thiếu hoặc sai <code>X-API-Key</code> / Bearer token</td>
+                <td>Kiểm tra biến <code>API_KEYS</code> trong <code>.env</code></td>
+              </tr>
+              <tr>
+                <td class="mono">403</td>
+                <td class="mono">SSRF_BLOCKED</td>
+                <td>URL ảnh trỏ về IP nội bộ/localhost/metadata cloud</td>
+                <td>Chỉ truyền URL công khai hợp lệ</td>
+              </tr>
+              <tr>
+                <td class="mono">413</td>
+                <td class="mono">FILE_TOO_LARGE</td>
+                <td>File ảnh lớn hơn giới hạn (mặc định 10 MB)</td>
+                <td>Nén/resize ảnh dưới 1600px trước khi gửi</td>
+              </tr>
+              <tr>
+                <td class="mono">415</td>
+                <td class="mono">UNSUPPORTED_MEDIA_TYPE</td>
+                <td>File không phải ảnh thật (kiểm tra bằng magic bytes)</td>
+                <td>Chỉ gửi PNG, JPEG, WebP, GIF hoặc BMP</td>
+              </tr>
+              <tr>
+                <td class="mono">422</td>
+                <td class="mono">NO_QR_FOUND</td>
+                <td>Ảnh hợp lệ nhưng không có mã QR nào đọc được</td>
+                <td>Nhắc người dùng chụp rõ nét hoặc gần hơn</td>
+              </tr>
+              <tr>
+                <td class="mono">429</td>
+                <td class="mono">RATE_LIMITED</td>
+                <td>Gửi vượt quá <code>RATE_LIMIT_MAX</code> (mặc định 120 req/phút/IP)</td>
+                <td>Chờ theo header <code>Retry-After</code> rồi gửi tiếp</td>
+              </tr>
+              <tr>
+                <td class="mono">503</td>
+                <td class="mono">QUEUE_OVERLOADED</td>
+                <td>Hàng đợi Worker Pool đầy — Server tự xả tải chống sập</td>
+                <td>Thử lại (retry backoff) sau <code>Retry-After</code> giây</td>
+              </tr>
+              <tr>
+                <td class="mono">504</td>
+                <td class="mono">TIMEOUT</td>
+                <td>Tác vụ vượt quá 10 giây (ảnh quá lớn hoặc nghẽn tải)</td>
+                <td>Giảm kích thước ảnh hoặc tắt <code>enableHardFallback</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SECTION 9: LIVE QUICK TESTER -->
+      <section id="live-tester" class="card mt-16">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">9. Thử nhanh API trực tiếp (Live Tester)</h2>
+            <p class="card-desc">Bấm nút để gọi thật tới Server hiện tại và xem chính xác dữ liệu JSON / Header trả về.</p>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="test-health-btn" class="btn btn-sm">Gọi GET /healthz</button>
+          <button type="button" id="test-stats-btn" class="btn btn-sm">Gọi GET /v1/stats</button>
+          <button type="button" id="test-gen-btn" class="btn btn-sm btn-primary">Thử GET /v1/qr/generate</button>
+          <label class="btn btn-sm" for="test-decode-file" style="cursor: pointer">
+            Thử POST /v1/qr/decode (Chọn ảnh)
+            <input id="test-decode-file" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <div class="form-group mt-12">
+          <label class="form-label" for="test-gen-text">Nội dung dùng để thử Tạo QR:</label>
+          <input id="test-gen-text" class="input" type="text" value="https://github.com/hoafd/QR_Server_API" />
+        </div>
+
+        <div id="tester-meta" class="meta-badges mt-12"></div>
+        <div id="tester-img-wrap" class="mt-12 hidden">
+          <img id="tester-img" class="qr-preview-img" alt="Kết quả thử tạo QR" style="max-height: 200px" />
+        </div>
+        <pre id="tester-output" class="code-text-pre guide-pre mt-12">Nhấn một nút ở trên để xem phản hồi thực tế từ API...</pre>
+      </section>
+    </main>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script type="module" src="/api-guide.js"></script>
+  </body>
+</html>

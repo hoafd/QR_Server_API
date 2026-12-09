@@ -131,6 +131,7 @@ try {
   for (const item of lan) {
     console.log(`  LAN URL            : ${item.url}  (${item.name})`);
   }
+  console.log(`  Web API Guide      : ${baseUrl}/guide`);
   console.log(`  Swagger API Docs   : ${baseUrl}/docs`);
   console.log(`  Liveness Health    : ${baseUrl}/healthz`);
   console.log(`  Readiness Probe    : ${baseUrl}/readyz`);

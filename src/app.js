@@ -246,6 +246,11 @@ export async function buildApp(customConfig = {}, options = {}) {
       index: ['index.html'],
       decorateReply: true,
     });
+
+    // Clean alias route for the Vietnamese Web API Guide page
+    fastify.get('/guide', { schema: { hide: true } }, async (_request, reply) => {
+      return reply.sendFile('api-guide.html');
+    });
   }
 
   // 7b. @fastify/static #2: node_modules/zxing-wasm/dist/ -> /vendor/zxing/ (100% offline Web Client)

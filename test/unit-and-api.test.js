@@ -313,6 +313,18 @@ describe('API Integration, Hard Real-World Decode Suite & Security Audit', () =>
       assert.match(res.body, /<!doctype html>|<html/i);
     });
 
+    it('GET /guide and GET /api-guide.html serve the Web API Guide page', async () => {
+      for (const pathUrl of ['/guide', '/api-guide.html']) {
+        const res = await app.inject({ method: 'GET', url: pathUrl });
+        assert.equal(res.statusCode, 200);
+        assert.match(res.headers['content-type'] || '', /text\/html/i);
+        assert.match(res.body, /Hướng dẫn API QR Server/i);
+      }
+      const jsRes = await app.inject({ method: 'GET', url: '/api-guide.js' });
+      assert.equal(jsRes.statusCode, 200);
+      assert.match(jsRes.headers['content-type'] || '', /javascript/i);
+    });
+
     it('GET /docs/json returns valid OpenAPI 3.0 spec', async () => {
       const res = await app.inject({ method: 'GET', url: '/docs/json' });
       assert.equal(res.statusCode, 200);
